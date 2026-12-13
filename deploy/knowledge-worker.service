@@ -1,0 +1,20 @@
+[Unit]
+Description=Process approved local knowledge jobs and save the first briefing of the day
+RequiresMountsFor=/srv/knowledge/general
+ConditionPathIsDirectory=/srv/knowledge/general
+
+[Service]
+Type=oneshot
+User=knowledge
+Group=knowledge
+WorkingDirectory=/opt/personal-knowledge-system
+UMask=0077
+ExecStart=/usr/bin/python3 -B worker.py /srv/knowledge/general run
+ExecStart=/usr/bin/python3 -B worker.py /srv/knowledge/general daily
+StandardOutput=null
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/knowledge
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
