@@ -74,3 +74,7 @@ Owner selected Venice. Use one bounded chat request per invocation with an expli
 ## 2026-12-13 — Interactive knowledge management
 
 The owner requested AI organization. Use a foreground command, explicit per-capture sharing and individual approvals. Candidate selection is local. Venice proposes bounded JSON with verbatim evidence. Validate the whole response before offering actions. Check source and target revisions under the writer lock at publication. Keep the existing schema and preserve previous facts in the Markdown body. Duplicate handling links a new source to one existing record. Conflicts cannot be applied. No background services or new storage are required.
+
+## 2026-12-13 — QMD application integration
+
+Use QMD ranking for the manager, local search tool and shared Venice queries. Build a private disposable index at read time to avoid stale results or a second persistent store. Keep semantic matching explicit because it increases CPU time and can include unrelated cloud context. Retain deterministic task filtering and the independent SQLite benchmark.

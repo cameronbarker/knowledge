@@ -40,3 +40,7 @@ Use a provider-neutral interface accepting structured inputs and returning valid
 ## Interactive manager
 
 The standalone manage.py command uses the Venice client and existing writer directly. Its local operator reviews the proposed changes. Only excerpts of active records are eligible as candidate context. No remote write interface or scheduled processing is enabled. See the [operator workflow](../README.md#organize-a-conversation-with-venice).
+
+## Current search path
+
+Knowledge tools and Venice shared search use the [QMD workflow](retrieval.md#qmd-workflow). The manager also ranks update candidates through it. A fresh projection on each read replaces background indexing. The embedding model runs locally only when semantic search is requested.

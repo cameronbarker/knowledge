@@ -9,6 +9,7 @@ from pathlib import Path
 from integrity import sha256 as revision
 from metadata import require
 from retrieval import body_text
+from qmd_adapter import rank
 from venice import chat, settings
 from workflow import capture, create, locked, now, publish, records
 
@@ -29,12 +30,14 @@ def words(text):
     return set(re.findall(r"[^\W_]{2,}", text.casefold()))
 
 
-def snapshot(root, source):
+def snapshot(root, source, *, semantic=False):
     entries = records(root)
     record, path = entries.get(source, (None, None))
     require(record and path.parent.name == "inbox", "unknown capture")
     text = body_text(path)
     require(text.strip() and len(text.encode()) <= 8000, "invalid capture length")
+    ranked = rank(root, text, semantic=semantic)
+    scores = {hit["id"]: 1000 - i for i, hit in enumerate(ranked or [])}
     terms = words(text)
     candidates = []
     for item, location in entries.values():
@@ -44,6 +47,7 @@ def snapshot(root, source):
             continue
         excerpt = body_text(location)[:480]
         score = len(terms & words(item["title"])) * 3 + len(terms & words(excerpt))
+        score = scores.get(item["id"], score)
         if score:
             candidates.append((score, item["id"], excerpt))
     matches = {}
@@ -129,6 +133,7 @@ def main():
     parser.add_argument("--new", action="store_true", help="enter a new single-line capture first")
     parser.add_argument("--share", action="store_true", required=True,
                         help="send capture and up to five matching excerpts to Venice")
+    parser.add_argument("--semantic", action="store_true", help="include local QMD vector matches")
     parser.add_argument("--env-file", type=Path, default=Path(__file__).with_name(".env"))
     parser.add_argument("--key-name", default="VENICE_API_KEY")
     parser.add_argument("--model")
@@ -139,7 +144,7 @@ def main():
             if text is not None:
                 capture(args.vault, text, args.source)
                 print("Original saved.")
-            view = snapshot(args.vault, args.source)
+            view = snapshot(args.vault, args.source, semantic=args.semantic)
         print(json.dumps(view, indent=2))
         if input("Send this capture and candidate excerpts to Venice? [y/N] ") != "y":
             return

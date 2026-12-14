@@ -65,3 +65,17 @@ Remaining checks include broader semantic relevance, guest permission isolation 
 ## Local semantic check
 
 Run `RUN_QMD=1 QMD_TEST_MODEL=/absolute/path/to/model.gguf python3 -B -W error -m unittest discover -s tests` with a verified local EmbeddingGemma 300M Q8_0 GGUF. The semantic test selects the file before creating the disposable collection, embeds on CPU and uses a typed MCP vector query with reranking disabled. The first match for bicycle contained bike and tire pressure. This is one two-document smoke test. Broader relevance and authenticated integration remain open. The separate vsearch CLI trial timed out in the sandbox.
+
+## QMD workflow
+
+The three application commands use [QMD](https://github.com/tobi/qmd) through a short-lived MCP stdio process. The standalone retrieval.py command remains the offline SQLite benchmark. Missing QMD falls back to SQLite for tool search and word overlap for the manager. A requested semantic search requires QMD and a local model. Runtime failures stop the query instead of silently switching engines.
+
+Under the vault lock, each search creates a fresh private temporary home, configuration, cache and collection. It projects only active knowledge, tasks and projects, embeds only when requested and discards the temporary files on normal exit. Edits appear on the next query. Cost grows with vault size and writers wait during search. Abrupt process termination can leave temporary data. No inbox or archive files enter the collection.
+
+The adapter sends up to nine distinct keyword subqueries and optionally one vector subquery using the first 1,024 characters. No expansion or LLM reranking runs. The adapter resolves at most 20 ranked paths against fresh projections. Only locally reconstructed excerpts and citations are returned. The manager filters projects and closed tasks and fills remaining slots by word overlap. Search and manager views each return at most five records. Full task lists still use metadata.
+
+Run the local integration checks with a trusted embedding model.
+
+```bash
+RUN_QMD=1 QMD_TEST_MODEL="$PWD/.models/embedding.gguf" python3 -B -W error -m unittest discover -s tests
+```

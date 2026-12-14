@@ -7,18 +7,19 @@ from datetime import date
 from pathlib import Path
 
 from metadata import require
-from retrieval import lookup, search
+from retrieval import lookup
+from qmd_adapter import search_active
 from workflow import briefing, complete, locked, save
 
 
-def dispatch(root, request, *, allow_write=False):
+def dispatch(root, request, *, allow_write=False, semantic=False):
     require(isinstance(request, dict) and all(isinstance(v, str) for v in request.values()),
             "expected string fields")
     action = request.get("action")
     fields = set(request) - {"action"}
     with locked(root):
         if action == "search" and fields == {"query"}:
-            return search(root, request["query"], snippets=True)
+            return search_active(root, request["query"], semantic=semantic)
         if action == "read" and fields == {"id"}:
             record = lookup(root, request["id"])
             return {k: record[k] for k in ("id", "title", "type", "sources", "body")}
@@ -39,12 +40,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("vault", type=Path)
     parser.add_argument("--allow-write", action="store_true")
+    parser.add_argument("--semantic", action="store_true", help="include local QMD vector matches")
     args = parser.parse_args()
     try:
         data = sys.stdin.buffer.read(524289)
         require(len(data) <= 524288, "request too large")
         request = json.loads(data.decode())
-        result = dispatch(args.vault, request, allow_write=args.allow_write)
+        result = dispatch(args.vault, request, allow_write=args.allow_write, semantic=args.semantic)
         print(json.dumps({"result": result}))
     except (ValueError, OSError, sqlite3.Error, RecursionError):
         print(json.dumps({"error": "Request failed. Check permissions, inputs and current state."}))

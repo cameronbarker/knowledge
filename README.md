@@ -116,7 +116,7 @@ Install the dependencies in requirements.txt. The local client reads VENICE_API_
 printf 'Reply with OK' | python3 -B venice.py
 ```
 
-Only the prompt goes to [Venice chat completions](https://docs.venice.ai/api-reference/endpoint/chat/completions) by default. To share up to five general search matches, including titles, IDs, source IDs and snippets, add --share-search /path/to/general and optionally --query with local keywords. Without --query the prompt is the keyword query. All query words must match. Only use this with a vault cleared for cloud processing. No matches means no request. Responses are untrusted JSON answer text and cannot execute tools.
+Only the prompt goes to [Venice chat completions](https://docs.venice.ai/api-reference/endpoint/chat/completions) by default. To share up to five general search matches, including titles, IDs, source IDs and snippets, add --share-search /path/to/general and optionally --query with local keywords. Without --query the prompt is the local search query. QMD ranks partial matches. Add --semantic to include vector matches. Only use this with a vault cleared for cloud processing. No matches means no request. Responses are untrusted JSON answer text and cannot execute tools.
 
 ## Organize a conversation with Venice
 
@@ -138,6 +138,35 @@ python3 -B workflow.py "$v" brief
 python3 -B retrieval.py "$v" --get knowledge-save-initial
 ```
 
-The original is saved before the provider call. Review the preview locally. Only enter y if the capture and all displayed matches are eligible for cloud processing. The manager uses the same Venice settings as venice.py. It sends up to 8,000 bytes of capture text plus up to five matching active knowledge or outstanding task titles, IDs, types and opening excerpts. Oversize requests fail without truncating the original. Keyword overlap can miss relevant records.
+The original is saved before the provider call. Review the preview locally. Only enter y if the capture and all displayed matches are eligible for cloud processing. The manager uses the same Venice settings as venice.py. It sends up to 8,000 bytes of capture text plus up to five matching active knowledge or outstanding task titles, IDs, types and opening excerpts. Oversize requests fail without truncating the original. Use --semantic to include related QMD vector matches. Review the results because similar wording can refer to different facts.
 
 Review each proposed change separately. Check quotes, labels, omitted context and target IDs. Updates put the new quote first and retain previous text. Duplicate matches add provenance and tags without repeating the body. Conflicts stay unresolved in the original capture. Clarify them with another capture. There is no persistent review queue. A partially processed capture may disappear from the pending list once any record cites it. Keep its ID for later review. Previously approved changes survive cancellation. Recheck the vault before retrying.
+
+## QMD search in the local workflow
+
+With qmd on PATH, knowledge_tools.py, manage.py and Venice shared search automatically use QMD keyword ranking. Add `--semantic` to combine keywords and local vector similarity. Use a trusted embedding GGUF at `.models/embedding.gguf` or export `QMD_EMBED_MODEL` with its absolute path. The model is ignored by Git. No download or persistent service is required when the model is present.
+
+With the temporary vault from the conversation example, try these commands separately.
+
+```bash
+printf '%s\n' '{"action":"search","query":"memory capacity"}' | python3 -B knowledge_tools.py "$v" --semantic
+python3 -B manage.py "$v" followup --new --share --semantic
+printf 'How much memory does my server have?' | python3 -B venice.py --share-search "$v" --semantic
+```
+
+The first command stays local. The manager previews matches before sharing. Venice shared search sends up to five excerpts immediately and may incur charges. Vector search can include unrelated records. Use only a general vault approved for cloud access. Omit --semantic for keyword ranking alone. See [retrieval](docs/retrieval.md#qmd-workflow) for limits and fallback behavior.
+
+## Run the seven Atlas scenarios
+
+From the repository root, run the offline rehearsal or the live trial.
+
+```bash
+./test-e2e.sh --offline
+./test-e2e.sh
+```
+
+Both modes require QMD on PATH and a local embedding model as described above. Each run creates a private temporary vault, accepts only synthetic test proposals that pass scenario checks, and cleans up the vault on normal exit. There is no option to point it at an existing vault. The runner calls the application functions directly and starts a fresh knowledge tool process for the last retrieval.
+
+Offline mode replaces the two Venice call sites with scripted answers. It never loads the credential file. Live mode uses up to six billable Venice calls. Set VENICE_API_KEY and VENICE_MODEL in the environment or project .env. Use --env-file, --key-name or --model for overrides. Keep the token out of command arguments.
+
+The checks cover categorized capture, cited recall, an upgrade with history, task completion, contradiction protection, duplicate linking and recall after restart. Live responses can vary. The trial expects an exact record ID, current specifications and the requested structured actions. An equivalent free-form answer may fail. Exit 0 means all seven passed, 1 means a scenario failed and 2 indicates a configuration or argument error. Failures skip dependent scenarios. No provider response bodies are printed.

@@ -58,9 +58,10 @@ def main():
     parser.add_argument("--model")
     parser.add_argument("--share-search", type=Path, metavar="GENERAL_VAULT")
     parser.add_argument("--query", help="local keywords for --share-search")
+    parser.add_argument("--semantic", action="store_true", help="include local QMD vector matches")
     args = parser.parse_args()
-    if args.query and not args.share_search:
-        parser.error("--query requires --share-search")
+    if (args.query or args.semantic) and not args.share_search:
+        parser.error("--query and --semantic require --share-search")
     try:
         key, model = settings(args.env_file, args.key_name, args.model)
     except (OSError, ValueError):
@@ -69,7 +70,8 @@ def main():
         prompt = sys.stdin.buffer.read(16385).decode()
         hits = None
         if args.share_search:
-            hits = dispatch(args.share_search, {"action": "search", "query": args.query or prompt.strip()})
+            hits = dispatch(args.share_search, {"action": "search", "query": args.query or prompt.strip()},
+                            semantic=args.semantic)
             if not hits:
                 parser.exit(1, "No keyword matches. No request sent.\n")
         print(json.dumps({"answer": chat(prompt, key, model, hits)}))
