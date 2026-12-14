@@ -1,7 +1,7 @@
 # Architecture
 ## Current MVP
 
-Use the existing UI. Its trusted integration chooses the vault and grants write permission per approved request. The local [JSON commands](../README.md#local-tools-for-the-existing-ui) use the existing Markdown writer and in-memory keyword search. QMD remains optional. Connection, authentication and deployment are pending. The worker and scheduled services below are outside the current scope.
+Use the existing UI. Its trusted integration chooses the vault and grants write permission per approved request. The local [JSON commands](commands.md#local-tools-for-the-existing-ui) use the existing Markdown writer and in-memory keyword search. QMD remains optional. Connection, authentication and deployment are pending. The worker and scheduled services below are outside the current scope.
 
 ## Confirmed deployment
 One user initially, on an existing Ubuntu LXC guest on Proxmox VE with Tailscale already configured. Use cloud AI initially for eligible data. Local LLM deployment and private AI processing remain deferred. Markdown, YAML and original attachments remain independent of the application and its indexes.
@@ -39,7 +39,7 @@ Use a provider-neutral interface accepting structured inputs and returning valid
 
 ## Interactive manager
 
-The standalone manage.py command uses the Venice client and existing writer directly. Its local operator reviews the proposed changes. Only excerpts of active records are eligible as candidate context. No remote write interface or scheduled processing is enabled. See the [operator workflow](../README.md#organize-a-conversation-with-venice).
+The standalone manage.py command uses the Venice client and existing writer directly. Its local operator reviews the proposed changes. Only excerpts of active records are eligible as candidate context. No remote write interface or scheduled processing is enabled. See the [operator workflow](commands.md#organize-a-conversation-with-venice).
 
 ## Current search path
 
