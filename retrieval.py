@@ -102,6 +102,7 @@ def search(root, query, limit=5, *, snippets=False):
 
 
 def main():
+    from default_vault import args_with_vault
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("vault", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -112,7 +113,7 @@ def main():
     parser.add_argument("--due-through", metavar="YYYY-MM-DD")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--snippets", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(args_with_vault())
     if not args.tasks and (args.status or args.due_through is not None):
         parser.error("task filters require --tasks")
     if args.query is None and (args.limit is not None or args.snippets):

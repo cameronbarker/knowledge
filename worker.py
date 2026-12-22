@@ -86,6 +86,7 @@ def daily(db, root, day):
 
 
 def main():
+    from default_vault import args_with_vault
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("vault", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -98,7 +99,7 @@ def main():
     commands.add_parser("run")
     commands.add_parser("daily")
     commands.add_parser("latest")
-    args = parser.parse_args()
+    args = parser.parse_args(args_with_vault({"enqueue", "run", "daily", "latest"}))
     root = args.vault.absolute()
     try:
         with locked(root), closing(connect(root)) as db:

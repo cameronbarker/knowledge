@@ -1,4 +1,41 @@
+# Environment and credentials
 .env
 .env.*
 !.env.example
+/.aws/
+credentials.*
+*.pem
+*.key
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local AI models
 /.models/
+*.gguf
+
+# Keep the empty vault structure and its two starting pages only.
+/local-vault/**
+!/local-vault/
+!/local-vault/general/
+!/local-vault/general/AGENTS.md
+!/local-vault/general/index.md
+!/local-vault/general/*/
+!/local-vault/general/*/.gitkeep
+
+# Local logs
+*.log
+
+# OS-generated files
+.DS_Store
+Thumbs.db

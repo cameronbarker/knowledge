@@ -17,6 +17,8 @@ Keep hierarchy shallow; descriptive filenames and stable IDs. The executable sch
 ```
 Private/restricted storage, if created, must be outside the general mount and indexes. No sensitive content in general. Inbox originals are immutable; archive processed inputs with provenance intact. Avoid duplicating the same fact across multiple canonical records. Index files are navigation aids, not authoritative facts.
 
+The repository-local starter vault tracks `AGENTS.md`, `index.md` and one empty `.gitkeep` in each folder so Git can retain the layout. Validation accepts only empty placeholders. All other files added to that vault are ignored by Git. The intended server vault remains separate from the code repository.
+
 ## Example record
 ```yaml
 ---

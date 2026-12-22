@@ -37,8 +37,9 @@ def dispatch(root, request, *, allow_write=False, semantic=False):
 
 
 def main():
+    from default_vault import DEFAULT_VAULT
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("vault", type=Path)
+    parser.add_argument("vault", type=Path, nargs="?", default=DEFAULT_VAULT)
     parser.add_argument("--allow-write", action="store_true")
     parser.add_argument("--semantic", action="store_true", help="include local QMD vector matches")
     args = parser.parse_args()

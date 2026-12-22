@@ -58,6 +58,9 @@ def inspect_vault(root, *, hash_captures=False, show_paths=False):
         require(not directory.is_symlink() and directory.is_dir(), "invalid directory")
         for path in sorted(directory.iterdir()):
             regular(path)
+            if path.name == ".gitkeep":
+                require(path.stat().st_size == 0, "nonempty vault placeholder")
+                continue
             if folder == "assets":
                 assets["assets/" + path.name] = None
                 continue
@@ -113,12 +116,13 @@ def validate(root, *, baseline=None, show_paths=False):
 
 
 def main():
+    from default_vault import DEFAULT_VAULT
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     init = commands.add_parser("init", help="create a new private vault")
     init.add_argument("vault", type=Path)
     check = commands.add_parser("validate", help="check records, links and attachments")
-    check.add_argument("vault", type=Path)
+    check.add_argument("vault", type=Path, nargs="?", default=DEFAULT_VAULT)
     check.add_argument("--baseline", type=Path, help="trusted earlier vault for capture comparison")
     check.add_argument("--private", action="store_true", help="audit ownership and permissions")
     check.add_argument("--show-paths", action="store_true",

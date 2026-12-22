@@ -127,6 +127,7 @@ def apply_approved(root, view, action):
 
 
 def main():
+    from default_vault import args_with_vault
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("vault", type=Path)
     parser.add_argument("source", help="inbox ID")
@@ -137,7 +138,7 @@ def main():
     parser.add_argument("--env-file", type=Path, default=Path(__file__).with_name(".env"))
     parser.add_argument("--key-name", default="VENICE_API_KEY")
     parser.add_argument("--model")
-    args = parser.parse_args()
+    args = parser.parse_args(args_with_vault())
     try:
         text = input("Capture > ") if args.new else None
         with locked(args.vault):

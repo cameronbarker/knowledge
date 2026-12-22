@@ -78,7 +78,7 @@ Capture preserves valid UTF-8 input up to 65,536 bytes. Use a unique stable capt
 
 Use `python3 -B workflow.py "$v" complete TASK_ID REVISION` with the ID and revision from a fresh brief. Completion requires an open or in-progress task. The live brief reflects current state. The daily snapshot preserves the first successful run per local calendar day. Read it with latest. Protect the sibling general.state directory like the vault. Stop all writers before backing up and restoring both together.
 
-The [draft units](../deploy/) assume a dedicated knowledge account, system Python with PyYAML, and proposed application and data paths. The timer checks every 15 minutes. Verify guest namespace support and isolate the entire writable data parent from unrelated or private files before considering installation. No service is installed by these commands.
+The [optional server installation](../README.md#server-installation) uses a dedicated knowledge account and the application virtual environment. The timer checks every 15 minutes. Verify guest namespace support and isolate the entire writable data parent from unrelated or private files before considering installation. No service is installed by these commands.
 
 ## Local tools for the existing UI
 

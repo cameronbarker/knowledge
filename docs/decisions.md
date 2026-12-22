@@ -78,3 +78,9 @@ The owner requested AI organization. Use a foreground command, explicit per-capt
 ## 2026-12-13 — QMD application integration
 
 Use QMD ranking for the manager, local search tool and shared Venice queries. Build a private disposable index at read time to avoid stale results or a second persistent store. Keep semantic matching explicit because it increases CPU time and can include unrelated cloud context. Retain deterministic task filtering and the independent SQLite benchmark.
+
+## Local CLI default vault
+
+The local commands use `local-vault/general` in this checkout when the vault argument is omitted. Explicit vault paths remain supported for fixtures and deployment. The default is resolved from the application files, independent of the current working directory. This is local convenience only; the planned server vault remains separate from application code and requires an explicit path.
+
+The starter vault's two pages and empty folder placeholders are versioned as a reusable skeleton. All subsequently added vault data is ignored. The validator accepts only zero-byte `.gitkeep` files as placeholders; they are not records or attachments.

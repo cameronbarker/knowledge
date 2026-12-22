@@ -156,6 +156,7 @@ def briefing(root, day):
 
 
 def main():
+    from default_vault import args_with_vault
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("vault", type=Path)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -175,7 +176,7 @@ def main():
     done.add_argument("task")
     done.add_argument("revision")
     commands.add_parser("brief")
-    args = parser.parse_args()
+    args = parser.parse_args(args_with_vault({"capture", "save", "approve", "complete", "brief"}))
     root = args.vault
     try:
         if args.command in ("capture", "save"):
